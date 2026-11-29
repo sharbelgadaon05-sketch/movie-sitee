@@ -5,6 +5,7 @@ import { actors } from "../data/actors.js";
 function ActorsPage() {
   return (
     <>
+  
       <section className="page__intro">
         <h1>השחקנים</h1>
         <p>מי משחק בסרטים שבקטלוג שלנו.</p>
