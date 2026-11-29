@@ -1,22 +1,93 @@
+import { useState } from "react";
 import ActorList from "./ActorList.jsx";
 import ActorsToolbar from "./ActorsToolbar.jsx";
 import { actors } from "../data/actors.js";
 
 function ActorsPage() {
+  const [query, setQuery] = useState("");
+  const [onlyOscars, setOnlyOscars] = useState(false);
+  const [country, setCountry] = useState("all");
+  const [sortBy, setSortBy] = useState("name");
+
+  const popularActors = actors.filter(actor => actor.popularity >= 90);
+
+  const allCountries = actors.map(actor => actor.country);
+
+  const countries = allCountries.filter(
+    (country, index) => allCountries.indexOf(country) === index
+  );
+
+  const text = query.trim().toLowerCase();
+
+  let shownActors = actors.filter(actor =>
+    actor.name.toLowerCase().includes(text)
+  );
+
+  if (onlyOscars) {
+    shownActors = shownActors.filter(actor => actor.oscars > 0);
+  }
+
+  if (country !== "all") {
+    shownActors = shownActors.filter(actor => actor.country === country);
+  }
+
+  shownActors = [...shownActors].sort(compareActors);
+
+  function compareActors(a, b) {
+    if (sortBy === "age") {
+      return b.birthYear - a.birthYear;
+    }
+
+    if (sortBy === "popularity") {
+      return b.popularity - a.popularity;
+    }
+
+    if (sortBy === "movies") {
+      return b.movieIds.length - a.movieIds.length;
+    }
+
+    return a.name.localeCompare(b.name);
+  }
+
+  function toggleOscars() {
+    setOnlyOscars(!onlyOscars);
+  }
+
   return (
     <>
-  
       <section className="page__intro">
         <h1>השחקנים</h1>
         <p>מי משחק בסרטים שבקטלוג שלנו.</p>
       </section>
 
+      <ActorList
+        title="שחקנים פופולריים"
+        actors={popularActors}
+      />
+
       <div className="toolbar">
-        <ActorsToolbar />
-        <button className="btn">רק זוכי אוסקר</button>
+        <ActorsToolbar
+          query={query}
+          onQueryChange={setQuery}
+          country={country}
+          onCountryChange={setCountry}
+          countries={countries}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+        />
+
+        <button
+          className={onlyOscars ? "btn btn--active" : "btn"}
+          onClick={toggleOscars}
+        >
+          רק זוכי אוסקר
+        </button>
       </div>
 
-      <ActorList title="כל השחקנים" actors={actors} />
+      <ActorList
+        title="כל השחקנים"
+        actors={shownActors}
+      />
     </>
   );
 }
