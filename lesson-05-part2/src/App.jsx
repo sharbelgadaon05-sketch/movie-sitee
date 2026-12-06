@@ -13,23 +13,32 @@ function App() {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("all");
   const [sortBy, setSortBy] = useState("rating");
+  const [movieList, setMovieList] = useState(movies);
 
-  const topRated = movies.filter(movie => movie.rating >= 8.7);
+  const topRated = movieList.filter(movie => movie.rating >= 8.7);
 
   const text = query.trim().toLowerCase();
 
-  let shownMovies = movies;
+  let shownMovies = movieList;
+
+  function addMovie(newMovie) {
+    setMovieList(prevMovies => [...prevMovies, newMovie]);
+  }
+
   if (onlyAvailable) {
     shownMovies = shownMovies.filter(movie => movie.available);
   }
+
   if (genre !== "all") {
     shownMovies = shownMovies.filter(movie => movie.genre === genre);
   }
+
   if (text !== "") {
     shownMovies = shownMovies.filter(movie =>
       movie.title.toLowerCase().includes(text)
     );
   }
+
   shownMovies = [...shownMovies].sort(compareMovies);
 
   const isFiltered = onlyAvailable || genre !== "all" || text !== "";
@@ -38,9 +47,11 @@ function App() {
     if (sortBy === "year") {
       return b.year - a.year;
     }
+
     if (sortBy === "title") {
       return a.title.localeCompare(b.title);
     }
+
     return b.rating - a.rating;
   }
 
@@ -57,6 +68,7 @@ function App() {
   return (
     <>
       <Header page={page} onPageChange={setPage} />
+
       <main className="page container">
         {page === "actors" ? (
           <ActorsPage />
@@ -67,7 +79,10 @@ function App() {
               <p>סרטים שכדאי לראות — הישנים הטובים והחדשים.</p>
             </section>
 
-            <MovieList title="הכי מדורגים" movies={topRated} />
+            <MovieList
+              title="הכי מדורגים"
+              movies={topRated}
+            />
 
             <div className="toolbar">
               <SearchBar
@@ -78,12 +93,14 @@ function App() {
                 sortBy={sortBy}
                 onSortChange={setSortBy}
               />
+
               <button
                 className={onlyAvailable ? "btn btn--active" : "btn"}
                 onClick={toggleAvailable}
               >
                 רק זמינים לצפייה
               </button>
+
               {isFiltered && (
                 <button className="btn" onClick={resetFilters}>
                   ניקוי
@@ -96,10 +113,11 @@ function App() {
               movies={shownMovies}
             />
 
-            <AddMovieForm />
+            <AddMovieForm onAddMovie={addMovie} />
           </>
         )}
       </main>
+
       <Footer />
     </>
   );
