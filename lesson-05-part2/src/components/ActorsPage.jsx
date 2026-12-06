@@ -33,6 +33,8 @@ function ActorsPage() {
 
   shownActors = [...shownActors].sort(compareActors);
 
+  const isFiltered = query !== "" || country !== "all" || onlyOscars;
+
   function compareActors(a, b) {
     if (sortBy === "age") {
       return b.birthYear - a.birthYear;
@@ -51,6 +53,12 @@ function ActorsPage() {
 
   function toggleOscars() {
     setOnlyOscars(!onlyOscars);
+  }
+
+  function resetFilters() {
+    setQuery("");
+    setCountry("all");
+    setOnlyOscars(false);
   }
 
   return (
@@ -82,10 +90,16 @@ function ActorsPage() {
         >
           רק זוכי אוסקר
         </button>
+
+        {isFiltered && (
+          <button className="btn" onClick={resetFilters}>
+            ניקוי
+          </button>
+        )}
       </div>
 
       <ActorList
-        title="כל השחקנים"
+        title={`כל השחקנים (${shownActors.length})`}
         actors={shownActors}
       />
     </>
