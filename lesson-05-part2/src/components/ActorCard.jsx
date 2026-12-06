@@ -1,12 +1,30 @@
 import "./ActorCard.css";
 
-function ActorCard({ name, birthYear, country, popularity, oscars, photo, moviesCount }) {
-
+function ActorCard({
+  name,
+  birthYear,
+  country,
+  popularity,
+  oscars,
+  photo,
+  moviesCount,
+  selected,
+  onSelect
+}) {
   const age = new Date().getFullYear() - birthYear;
 
   return (
-    <article className="actor-card">
-      <img className="actor-card__photo" src={photo} alt={name} />
+    <article
+      className={selected
+        ? "actor-card actor-card--clickable actor-card--selected"
+        : "actor-card actor-card--clickable"}
+      onClick={onSelect}
+    >
+      <img
+        className="actor-card__photo"
+        src={photo}
+        alt={name}
+      />
 
       <div className="actor-card__body">
         <h3 className="actor-card__name">{name}</h3>
@@ -27,7 +45,9 @@ function ActorCard({ name, birthYear, country, popularity, oscars, photo, movies
           </span>
 
           {oscars > 0 && (
-            <span className="actor-card__oscar">🏆 {oscars}</span>
+            <span className="actor-card__oscar">
+              🏆 {oscars}
+            </span>
           )}
         </div>
       </div>

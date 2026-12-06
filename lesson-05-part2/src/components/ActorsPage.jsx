@@ -1,13 +1,16 @@
 import { useState } from "react";
 import ActorList from "./ActorList.jsx";
 import ActorsToolbar from "./ActorsToolbar.jsx";
+import MovieList from "./MovieList.jsx";
 import { actors } from "../data/actors.js";
+import { movies } from "../data/movies.js";
 
 function ActorsPage() {
   const [query, setQuery] = useState("");
   const [onlyOscars, setOnlyOscars] = useState(false);
   const [country, setCountry] = useState("all");
   const [sortBy, setSortBy] = useState("name");
+  const [selectedActorId, setSelectedActorId] = useState(null);
 
   const popularActors = actors.filter(actor => actor.popularity >= 90);
 
@@ -16,6 +19,14 @@ function ActorsPage() {
   const countries = allCountries.filter(
     (country, index) => allCountries.indexOf(country) === index
   );
+
+  const selectedActor = actors.find(
+    actor => actor.id === selectedActorId
+  );
+
+  const actorMovies = selectedActor
+    ? movies.filter(movie => selectedActor.movieIds.includes(movie.id))
+    : [];
 
   const text = query.trim().toLowerCase();
 
@@ -61,6 +72,10 @@ function ActorsPage() {
     setOnlyOscars(false);
   }
 
+  function closeActorMovies() {
+    setSelectedActorId(null);
+  }
+
   return (
     <>
       <section className="page__intro">
@@ -68,9 +83,27 @@ function ActorsPage() {
         <p>מי משחק בסרטים שבקטלוג שלנו.</p>
       </section>
 
+      {selectedActor && (
+        <section className="actor-movies">
+          <button
+            className="btn actor-movies__close"
+            onClick={closeActorMovies}
+          >
+            סגירה
+          </button>
+
+          <MovieList
+            title={`הסרטים של ${selectedActor.name}`}
+            movies={actorMovies}
+          />
+        </section>
+      )}
+
       <ActorList
         title="שחקנים פופולריים"
         actors={popularActors}
+        selectedActorId={selectedActorId}
+        onActorSelect={setSelectedActorId}
       />
 
       <div className="toolbar">
@@ -101,6 +134,8 @@ function ActorsPage() {
       <ActorList
         title={`כל השחקנים (${shownActors.length})`}
         actors={shownActors}
+        selectedActorId={selectedActorId}
+        onActorSelect={setSelectedActorId}
       />
     </>
   );
