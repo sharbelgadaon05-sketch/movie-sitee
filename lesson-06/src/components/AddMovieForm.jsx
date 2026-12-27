@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./AddMovieForm.css";
+import { useNavigate } from "react-router";
 
 const emptyForm = {
   title: "",
@@ -13,6 +14,7 @@ const emptyForm = {
 function AddMovieForm({ onAdd }) {
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
@@ -130,6 +132,7 @@ function AddMovieForm({ onAdd }) {
       </form>
     </section>
   );
+  
 }
 
 export default AddMovieForm;

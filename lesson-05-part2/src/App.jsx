@@ -16,6 +16,7 @@ function App() {
   const [movieList, setMovieList] = useState(movies);
 
   const topRated = movieList.filter(movie => movie.rating >= 8.7);
+  console.log("dfsfdsd"+query)
 
   const text = query.trim().toLowerCase();
 
