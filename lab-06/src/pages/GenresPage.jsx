@@ -31,7 +31,9 @@ function GenresPage({ movies }) {
                             </span>
 
                             <span className="genre-tile__count">
-                                {count === 1 ? "סרט אחד" : `${count} סרטים`}
+                                {count === 1
+                                    ? "סרט אחד"
+                                    : `${count} סרטים`}
                             </span>
                         </Link>
                     );
